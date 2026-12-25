@@ -1,0 +1,23 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    name: nvim ${{ matrix.nvim }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # v0.11.0 is the minimum this plugin claims to support (positional vim.validate).
+        nvim: [v0.11.0, stable, nightly]
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.nvim == 'nightly' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Neovim
+        uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.nvim }}
+      - name: Report version
+        run: nvim --version | head -1
+      - name: Run tests
+        run: make test

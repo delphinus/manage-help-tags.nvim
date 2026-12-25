@@ -1,0 +1,85 @@
+*manage-help-tags.txt*                    Open help pages of lazy-loaded plugins
+
+Author: delphinus
+License: MIT
+
+==============================================================================
+CONTENTS					     *manage-help-tags-contents*
+
+Introduction					 |manage-help-tags-introduction|
+Requirements					 |manage-help-tags-requirements|
+Setup							|manage-help-tags-setup|
+Options						      |manage-help-tags-options|
+Lua API							  |manage-help-tags-api|
+
+==============================================================================
+INTRODUCTION					 *manage-help-tags-introduction*
+
+manage-help-tags.nvim lets |:help| open help pages of plugins that lazy.nvim has
+not loaded yet, without loading them.
+
+|:help| only searches 'runtimepath', and unloaded plugins are not in it. This
+plugin merges the tags files of all plugins into one directory in
+'runtimepath', and writes the file names in them as absolute paths.
+
+The merged tags are regenerated when lazy.nvim installs, updates, restores or
+cleans plugins.
+
+==============================================================================
+REQUIREMENTS					 *manage-help-tags-requirements*
+
+- Neovim 0.11 or later
+- lazy.nvim (optional)
+- telescope.nvim (optional)
+
+==============================================================================
+SETUP							*manage-help-tags-setup*
+
+With lazy.nvim: >lua
+    { "delphinus/manage-help-tags.nvim", lazy = false, opts = {} }
+<
+The tags are generated the next time lazy.nvim changes plugins. To generate
+them right after the installation, restart Neovim and run this once: >vim
+    :lua require("manage-help-tags").generate_tags()
+<
+==============================================================================
+OPTIONS						      *manage-help-tags-options*
+
+auto_generate					*manage-help-tags-auto_generate*
+		boolean (default: true)
+
+		Regenerate the merged tags when lazy.nvim changes plugins.
+
+dir							  *manage-help-tags-dir*
+		string (default: stdpath("config") .. "/after/doc")
+
+		Directory to store the merged tags. The last component must be
+		"doc". Its parent is added to 'runtimepath' if it is not
+		there.
+
+		The files `tags` and `tags-??` in it are overwritten. Set another
+		directory if you have your own help files there.
+
+==============================================================================
+LUA API							  *manage-help-tags-api*
+
+require("manage-help-tags").setup({opts})	      *manage-help-tags.setup()*
+		Set up the plugin. See |manage-help-tags-options| for {opts}.
+
+					      *manage-help-tags.generate_tags()*
+require("manage-help-tags").generate_tags({dirs})
+		Generate the merged tags. {dirs} is a list of plugin
+		directories. The default is all plugins of lazy.nvim, so it is
+		required without lazy.nvim.
+
+require("manage-help-tags").telescope({opts})	  *manage-help-tags.telescope()*
+		Return a function that opens `help_tags` of telescope.nvim with
+		previews for the merged tags. {opts} is passed to the picker.
+
+Example: >lua
+    local mht = require "manage-help-tags"
+    vim.keymap.set("n", "<Leader>fh", mht.telescope())
+    vim.keymap.set("n", "<Leader>fH", mht.telescope { lang = "en" })
+<
+
+vim:tw=78:ts=8:noet:ft=help:norl:

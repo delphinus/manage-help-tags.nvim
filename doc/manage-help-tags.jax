@@ -1,0 +1,85 @@
+*manage-help-tags.jax*                    遅延読み込みのプラグインのヘルプを開く
+
+Author: delphinus
+License: MIT
+
+==============================================================================
+目次						     *manage-help-tags-contents*
+
+はじめに					 |manage-help-tags-introduction|
+必要要件					 |manage-help-tags-requirements|
+セットアップ						|manage-help-tags-setup|
+オプション					      |manage-help-tags-options|
+Lua API							  |manage-help-tags-api|
+
+==============================================================================
+はじめに					 *manage-help-tags-introduction*
+
+manage-help-tags.nvim は、lazy.nvim がまだ読み込んでいないプラグインのヘルプを、
+プラグインを読み込まずに |:help| で開けるようにする。
+
+|:help| は 'runtimepath' の中しか探さず、読み込まれていないプラグインはそこに入
+っていない。このプラグインは、全プラグインのタグファイルを 'runtimepath' にあ
+る 1 つのディレクトリにまとめ、ヘルプのファイル名を絶対パスで書き込む。
+
+まとめたタグは、lazy.nvim がプラグインをインストール・更新・復元・削除するたび
+に作り直す。
+
+==============================================================================
+必要要件					 *manage-help-tags-requirements*
+
+- Neovim 0.11 以降
+- lazy.nvim (任意)
+- telescope.nvim (任意)
+
+==============================================================================
+セットアップ						*manage-help-tags-setup*
+
+lazy.nvim の場合: >lua
+    { "delphinus/manage-help-tags.nvim", lazy = false, opts = {} }
+<
+タグは、次に lazy.nvim がプラグインを変更したときに作られる。インストールして
+すぐに作るには、Neovim を再起動してから次を 1 回実行する: >vim
+    :lua require("manage-help-tags").generate_tags()
+<
+==============================================================================
+オプション					      *manage-help-tags-options*
+
+auto_generate					*manage-help-tags-auto_generate*
+		boolean (既定値: true)
+
+		lazy.nvim がプラグインを変更したときに、まとめたタグを作り直す。
+
+dir							  *manage-help-tags-dir*
+		string (既定値: stdpath("config") .. "/after/doc")
+
+		まとめたタグの置き場所。末尾は "doc" にする。親ディレクトリが
+		'runtimepath' に無ければ追加する。
+
+		ここにある `tags` と `tags-??` は上書きされる。自分で書いたヘルプ
+		を置いている場合は、別のディレクトリを指定すること。
+
+==============================================================================
+Lua API							  *manage-help-tags-api*
+
+require("manage-help-tags").setup({opts})	      *manage-help-tags.setup()*
+		プラグインを設定する。{opts} は |manage-help-tags-options| を参
+		照。
+
+					      *manage-help-tags.generate_tags()*
+require("manage-help-tags").generate_tags({dirs})
+		まとめたタグを作る。{dirs} はプラグインのディレクトリのリスト。
+		既定値は lazy.nvim の全プラグインなので、lazy.nvim を使わない
+		場合は省略できない。
+
+require("manage-help-tags").telescope({opts})	  *manage-help-tags.telescope()*
+		telescope.nvim の `help_tags` を、まとめたタグのプレビューも出る
+		ようにして開く関数を返す。{opts} は picker に渡される。
+
+例: >lua
+    local mht = require "manage-help-tags"
+    vim.keymap.set("n", "<Leader>fh", mht.telescope())
+    vim.keymap.set("n", "<Leader>fH", mht.telescope { lang = "en" })
+<
+
+vim:tw=78:ts=8:noet:ft=help:norl:
